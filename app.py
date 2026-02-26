@@ -1,14 +1,21 @@
 import streamlit as st
 import pandas as pd
 import pickle
+import os
 
 # ----------------------------------------------------
 # 1. LOAD THE TRAINED MODEL
 # ----------------------------------------------------
-# We use @st.cache_resource so the model loads only once when the app starts
 @st.cache_resource
 def load_model():
-    with open('rf_churn_model.pkl', 'rb') as file:
+    # Find the exact folder where this app.py file lives on the cloud server
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # Join that folder path with your model file name
+    model_path = os.path.join(current_dir, 'rf_churn_model.pkl')
+    
+    # Open the file using the absolute path
+    with open(model_path, 'rb') as file:
         return pickle.load(file)
 
 model = load_model()
@@ -42,17 +49,16 @@ def user_input_features():
     
     # Usage Calls
     st.sidebar.subheader("Usage (Calls)")
-    day_calls = st.sidebar.number_input("Day Calls", min_value=0, max_value=200, value=100)
-    eve_calls = st.sidebar.number_input("Evening Calls", min_value=0, max_value=200, value=100)
-    night_calls = st.sidebar.number_input("Night Calls", min_value=0, max_value=200, value=100)
+    day_calls = st.sidebar.number_input("Day Calls", min_value=0, max_value=500, value=100)
+    eve_calls = st.sidebar.number_input("Evening Calls", min_value=0, max_value=500, value=100)
+    night_calls = st.sidebar.number_input("Night Calls", min_value=0, max_value=500, value=100)
     intl_calls = st.sidebar.number_input("International Calls", min_value=0, max_value=25, value=4)
 
     # Convert binary inputs back to 0 and 1 for the model
     intl_plan_encoded = 1 if intl_plan == "Yes" else 0
     vm_plan_encoded = 1 if vm_plan == "Yes" else 0
 
-    # MUST EXACTLY MATCH THE COLUMNS THE MODEL WAS TRAINED ON!
-    # Removed voice_mail_messages and total_charge since your EDA script dropped them
+    # EXACTLY MATCH THE COLUMNS THE MODEL WAS TRAINED ON
     data = {
         'account_length': account_length,
         'voice_mail_plan': vm_plan_encoded,
